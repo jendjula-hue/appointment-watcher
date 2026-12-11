@@ -98,10 +98,13 @@ def check(deadline):
 
 
 def notify(topic, title, msg, priority="urgent"):
-    req = urllib.request.Request(
-        f"https://ntfy.sh/{topic}", data=msg.encode(),
-        headers={"Title": title, "Priority": priority, "Tags": "rotating_light",
-                 "Click": BOOK_URL, "User-Agent": UA})
+    headers = {"Title": title, "Priority": priority, "Tags": "rotating_light",
+               "Click": BOOK_URL, "User-Agent": UA}
+    email = os.environ.get("ALERT_EMAIL")
+    if email and priority == "urgent":
+        headers["Email"] = email          # ntfy also sends a copy by email
+        msg += f"\nBook here: {BOOK_URL}"
+    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode(), headers=headers)
     urllib.request.urlopen(req, timeout=30).read()
 
 
