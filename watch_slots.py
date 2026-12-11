@@ -128,11 +128,12 @@ def run_once(a):
     keys = {f"{d}|{s}" for d, sl in found for s in sl}
     new = keys - seen
     print(f"[{stamp}] {name}: OPEN -> " + "; ".join(f"{d}: {', '.join(sl)}" for d, sl in found))
-    if new:
+    if new and a.topic:
         lines = [f"{d.strftime('%a %d %b %Y')}: {', '.join(sl)}" for d, sl in found]
         notify(a.topic, "Earlier appointment open! Book now",
                f"{name}\n" + "\n".join(lines) + "\nTap to open the booking page. Keep your May booking until the new one is confirmed.")
-    save_state(a.state, seen | keys)
+    if a.topic:
+        save_state(a.state, seen | keys)
 
 
 def main():
@@ -146,7 +147,7 @@ def main():
     p.add_argument("--state", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "seen_slots.json"))
     a = p.parse_args()
     if not a.topic:
-        sys.exit("Set --topic or NTFY_TOPIC")
+        print("WARNING: no NTFY_TOPIC set, so no phone alerts will be sent. Add it under Settings > Secrets and variables > Actions.")
     if a.test_alert:
         notify(a.topic, "Test: watcher is connected", "If you see this, alerts work.", "default")
         print("Test alert sent."); return
