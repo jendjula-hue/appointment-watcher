@@ -16,3 +16,8 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python3 watch_slots.py --once --deadline 2027-02-10
+      - name: Send a test alert (only when you press "Run workflow")
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 watch_slots.py --test-alert

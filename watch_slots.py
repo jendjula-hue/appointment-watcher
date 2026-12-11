@@ -149,7 +149,8 @@ def main():
     if not a.topic:
         print("WARNING: no NTFY_TOPIC set, so no phone alerts will be sent. Add it under Settings > Secrets and variables > Actions.")
     if a.test_alert:
-        notify(a.topic, "Test: watcher is connected", "If you see this, alerts work.", "default")
+        notify(a.topic, "TEST - Earlier appointment open! Book now",
+               "This is only a test. A real alert looks and sounds exactly like this.", "urgent")
         print("Test alert sent."); return
     if a.once:
         run_once(a); return
