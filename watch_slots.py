@@ -147,6 +147,8 @@ def main():
     p.add_argument("--every", type=float, default=10, help="minutes between checks (default 10, minimum 5)")
     p.add_argument("--once", action="store_true")
     p.add_argument("--test-alert", action="store_true")
+    p.add_argument("--for-minutes", type=float, default=0,
+                   help="with --once: keep checking every --every minutes for this long, then exit")
     p.add_argument("--state", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "seen_slots.json"))
     a = p.parse_args()
     if not a.topic:
@@ -156,7 +158,17 @@ def main():
                "This is only a test. A real alert looks and sounds exactly like this.", "urgent")
         print("Test alert sent."); return
     if a.once:
-        run_once(a); return
+        end = time.time() + a.for_minutes * 60
+        while True:
+            try:
+                if os.path.exists(a.state):
+                    os.remove(a.state)        # forget past alerts so an open slot re-alerts each check
+                run_once(a)
+            except Exception as e:
+                print(f"check failed: {e}", file=sys.stderr)
+            if time.time() + a.every * 60 > end:
+                return
+            time.sleep(a.every * 60)
     every = max(a.every, 5)
     errors = 0
     while True:
